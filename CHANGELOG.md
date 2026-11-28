@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.3.0] - 2026-11-28
+
+### Changed
+- A check now stops at the first reply, and lost requests are retried 5 s later instead of 1 s. History from the show (1.2.0) showed a steady 50 % loss with 1 s spacing and 75 % with 0.2 s: under Art-Net load the device answers about one ICMP request every ~5 s. Retrying outside that window makes each request count, and stopping at the first reply avoids loading a busy device with requests whose answers are not needed.
+- `ping_count` is now the maximum number of requests per check.
+
 ## [1.2.0] - 2026-11-28
 
 ### Added

@@ -91,21 +91,48 @@ def test_is_reply_filters() -> None:
     assert not is_reply(b"\x45", DEVICE, DEVICE)
 
 
-def test_ping_sends_original_packet_count_times(fake_socket) -> None:
-    """Each request uses the original packet and other traffic is skipped."""
+def test_ping_stops_at_first_reply(fake_socket) -> None:
+    """Other ICMP traffic is skipped and the round ends at the first reply."""
     sock = fake_socket(
         [
             (echo_reply("10.0.0.9"), "10.0.0.9"),  # someone else's reply
-            (echo_reply(DEVICE), DEVICE),
             (echo_reply(DEVICE, icmp_type=8), DEVICE),  # our own request
             (echo_reply(DEVICE), DEVICE),
         ]
     )
-    stats = ping("device.local", count=3, timeout=0.5, interval=0)
+    stats = ping("device.local", count=4, timeout=0.5, interval=0)
+
+    assert [data for data, _ in sock.sent] == [ORIGINAL_PACKET]
+    assert sock.sent[0][1] == (DEVICE, 1)
+    assert stats.address == DEVICE
+    assert stats.sent == 1
+    assert len(stats.rtts) == 1
+
+
+def test_ping_retries_lost_requests(fake_socket) -> None:
+    """Lost requests are retried with the same packet until a reply arrives."""
+    sock = fake_socket([])
+    replies = iter([TimeoutError, TimeoutError, (echo_reply(DEVICE), (DEVICE, 0))])
+
+    def recvfrom(size):
+        item = next(replies)
+        if item is TimeoutError:
+            raise TimeoutError
+        return item
+
+    sock.recvfrom = recvfrom
+    stats = ping(DEVICE, count=4, timeout=0.5, interval=0)
 
     assert [data for data, _ in sock.sent] == [ORIGINAL_PACKET] * 3
-    assert all(addr == (DEVICE, 1) for _, addr in sock.sent)
-    assert stats.address == DEVICE
+    assert stats.sent == 3
+    assert len(stats.rtts) == 1
+
+
+def test_ping_without_early_stop(fake_socket) -> None:
+    """stop_on_reply=False sends every request."""
+    sock = fake_socket([(echo_reply(DEVICE), DEVICE), (echo_reply(DEVICE), DEVICE)])
+    stats = ping(DEVICE, count=3, timeout=0.1, interval=0, stop_on_reply=False)
+    assert len(sock.sent) == 3
     assert stats.sent == 3
     assert len(stats.rtts) == 2
 

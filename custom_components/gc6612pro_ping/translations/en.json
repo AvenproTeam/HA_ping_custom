@@ -34,12 +34,12 @@
     "step": {
       "init": {
         "data": {
-          "ping_count": "Echo requests per check",
+          "ping_count": "Max echo requests per check",
           "scan_interval": "Check interval",
           "failures_before_offline": "Failed checks before offline"
         },
         "data_description": {
-          "ping_count": "The host counts as reachable if at least one reply arrives.",
+          "ping_count": "Retries until the first reply, 5 s apart. The check fails only if none of them is answered.",
           "scan_interval": "Seconds between checks.",
           "failures_before_offline": "Consecutive failed checks needed to mark the host as disconnected. Avoids false alarms when the device drops pings under heavy load (e.g. Art-Net)."
         }

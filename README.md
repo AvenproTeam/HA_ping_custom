@@ -27,11 +27,11 @@ Requires Home Assistant 2025.8 or newer.
 - **Host**: IP address or hostname to monitor. **Name** is optional (defaults to the host).
 - To change the host later use **Reconfigure** on the integration entry.
 - **Options**:
-  - `ping_count` — echo requests per check (1–20, default 3). The host is reachable if at least one reply arrives.
+  - `ping_count` — maximum echo requests per check (1–20, default 3). A check stops at the first reply and only fails if none is answered.
   - `scan_interval` — seconds between checks (5–3600, default 30).
   - `failures_before_offline` — consecutive failed checks before the host is shown as disconnected (1–10, default 3). Isolated failures still show up in the latency and packet loss sensors and in the `consecutive_failures` attribute, but do not flip the binary sensor.
 
-Echo requests within a check are sent 1 s apart: under Art-Net load the GC-6612Pro tends to answer only one of several requests sent in quick succession.
+After a lost request the next one is sent 5 s later: under Art-Net load the GC-6612Pro answers roughly one ICMP request every few seconds, so quick retries are dropped. With 4 requests a failing check takes about 23 s, so keep `scan_interval` at 30 s or more.
 
 Each host becomes a device with these entities:
 

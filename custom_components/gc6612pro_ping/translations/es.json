@@ -34,12 +34,12 @@
     "step": {
       "init": {
         "data": {
-          "ping_count": "Pings por comprobación",
+          "ping_count": "Pings máximos por comprobación",
           "scan_interval": "Intervalo de comprobación",
           "failures_before_offline": "Comprobaciones fallidas antes de desconectado"
         },
         "data_description": {
-          "ping_count": "El host se considera accesible si llega al menos una respuesta.",
+          "ping_count": "Reintenta hasta la primera respuesta, con 5 s entre intentos. La comprobación solo falla si no responde ninguno.",
           "scan_interval": "Segundos entre comprobaciones.",
           "failures_before_offline": "Comprobaciones fallidas seguidas necesarias para marcar el host como desconectado. Evita falsas alarmas cuando el dispositivo pierde pings con mucha carga (p. ej. Art-Net)."
         }

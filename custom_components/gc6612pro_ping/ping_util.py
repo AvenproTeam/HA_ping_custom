@@ -78,21 +78,30 @@ def resolve(host: str) -> str:
 
 
 def ping(
-    host: str, count: int = 1, timeout: float = 2, interval: float = 0.2
+    host: str,
+    count: int = 1,
+    timeout: float = 2,
+    interval: float = 5,
+    stop_on_reply: bool = True,
 ) -> PingStats:
-    """Send count echo requests to host and collect round-trip times.
+    """Send up to count echo requests to host and collect round-trip times.
+
+    With stop_on_reply (the default) the round ends at the first reply: one
+    answer proves the device is alive, and every extra request only adds load
+    to a device that rate-limits its ICMP replies while busy.
 
     Blocking: run it in an executor. Raises PermissionError if raw sockets
     are not allowed and HostLookupError if the host cannot be resolved.
     """
     address = resolve(host)
     packet = build_packet()
-    stats = PingStats(address=address, sent=count)
+    stats = PingStats(address=address, sent=0)
 
     with socket.socket(socket.AF_INET, socket.SOCK_RAW, socket.IPPROTO_ICMP) as sock:
         for i in range(count):
             if i:
                 time.sleep(interval)
+            stats.sent += 1
             start = time.perf_counter()
             deadline = start + timeout
             try:
@@ -103,10 +112,10 @@ def ping(
                     if is_reply(reply, src, address):
                         stats.rtts.append((time.perf_counter() - start) * 1000)
                         break
-            except TimeoutError:
-                pass
             except OSError:
-                # e.g. "network unreachable": count as a lost packet.
+                # Timeout or e.g. "network unreachable": a lost request.
                 pass
+            if stop_on_reply and stats.rtts:
+                break
 
     return stats

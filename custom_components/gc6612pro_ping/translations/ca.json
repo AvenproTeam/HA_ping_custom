@@ -34,12 +34,12 @@
     "step": {
       "init": {
         "data": {
-          "ping_count": "Pings per comprovació",
+          "ping_count": "Pings màxims per comprovació",
           "scan_interval": "Interval de comprovació",
           "failures_before_offline": "Comprovacions fallides abans de desconnectat"
         },
         "data_description": {
-          "ping_count": "El host es considera accessible si arriba almenys una resposta.",
+          "ping_count": "Reintenta fins a la primera resposta, amb 5 s entre intents. La comprovació només falla si no en respon cap.",
           "scan_interval": "Segons entre comprovacions.",
           "failures_before_offline": "Comprovacions fallides seguides necessàries per marcar el host com a desconnectat. Evita falses alarmes quan el dispositiu perd pings amb molta càrrega (p. ex. Art-Net)."
         }
