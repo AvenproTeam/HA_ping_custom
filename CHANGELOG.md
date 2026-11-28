@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.2.0] - 2026-11-28
+
+### Added
+- `failures_before_offline` option (default 3): the binary sensor only turns off after that many consecutive failed checks. New `consecutive_failures` attribute.
+
+### Changed
+- Echo requests within a check are now sent 1 s apart instead of 0.2 s. History from the installation showed that under Art-Net load the devices answered exactly 1 of 4 quick requests (75 % loss), and a check failed whenever that one was lost.
+
 ## [1.1.1] - 2026-11-22
 
 ### Fixed

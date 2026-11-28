@@ -35,19 +35,25 @@
       "init": {
         "data": {
           "ping_count": "Pings per comprovació",
-          "scan_interval": "Interval de comprovació"
+          "scan_interval": "Interval de comprovació",
+          "failures_before_offline": "Comprovacions fallides abans de desconnectat"
         },
         "data_description": {
           "ping_count": "El host es considera accessible si arriba almenys una resposta.",
-          "scan_interval": "Segons entre comprovacions."
+          "scan_interval": "Segons entre comprovacions.",
+          "failures_before_offline": "Comprovacions fallides seguides necessàries per marcar el host com a desconnectat. Evita falses alarmes quan el dispositiu perd pings amb molta càrrega (p. ex. Art-Net)."
         }
       }
     }
   },
   "entity": {
     "sensor": {
-      "latency": { "name": "Latència" },
-      "packet_loss": { "name": "Pèrdua de paquets" }
+      "latency": {
+        "name": "Latència"
+      },
+      "packet_loss": {
+        "name": "Pèrdua de paquets"
+      }
     }
   }
 }

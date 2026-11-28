@@ -8,7 +8,11 @@ from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.gc6612pro_ping.const import CONF_PING_COUNT, DOMAIN
+from custom_components.gc6612pro_ping.const import (
+    CONF_FAILURES_BEFORE_OFFLINE,
+    CONF_PING_COUNT,
+    DOMAIN,
+)
 
 
 async def test_user_flow(hass: HomeAssistant, mock_ping: MagicMock) -> None:
@@ -24,7 +28,11 @@ async def test_user_flow(hass: HomeAssistant, mock_ping: MagicMock) -> None:
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["title"] == "Switch"
     assert result["data"] == {CONF_HOST: "10.0.0.1"}
-    assert result["options"] == {CONF_PING_COUNT: 3, CONF_SCAN_INTERVAL: 30}
+    assert result["options"] == {
+        CONF_PING_COUNT: 3,
+        CONF_SCAN_INTERVAL: 30,
+        CONF_FAILURES_BEFORE_OFFLINE: 3,
+    }
 
 
 async def test_user_flow_title_defaults_to_host(
@@ -78,12 +86,22 @@ async def test_options_flow(
     result = await hass.config_entries.options.async_init(config_entry.entry_id)
     assert result["type"] is FlowResultType.FORM
     result = await hass.config_entries.options.async_configure(
-        result["flow_id"], {CONF_PING_COUNT: 5.0, CONF_SCAN_INTERVAL: 60.0}
+        result["flow_id"],
+        {
+            CONF_PING_COUNT: 5.0,
+            CONF_SCAN_INTERVAL: 60.0,
+            CONF_FAILURES_BEFORE_OFFLINE: 4.0,
+        },
     )
     await hass.async_block_till_done()
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert config_entry.options == {CONF_PING_COUNT: 5, CONF_SCAN_INTERVAL: 60}
+    assert config_entry.options == {
+        CONF_PING_COUNT: 5,
+        CONF_SCAN_INTERVAL: 60,
+        CONF_FAILURES_BEFORE_OFFLINE: 4,
+    }
     assert config_entry.runtime_data.count == 5
+    assert config_entry.runtime_data.failures_before_offline == 4
 
 
 async def test_reconfigure(

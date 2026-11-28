@@ -29,12 +29,15 @@ Requires Home Assistant 2025.8 or newer.
 - **Options**:
   - `ping_count` — echo requests per check (1–20, default 3). The host is reachable if at least one reply arrives.
   - `scan_interval` — seconds between checks (5–3600, default 30).
+  - `failures_before_offline` — consecutive failed checks before the host is shown as disconnected (1–10, default 3). Isolated failures still show up in the latency and packet loss sensors and in the `consecutive_failures` attribute, but do not flip the binary sensor.
+
+Echo requests within a check are sent 1 s apart: under Art-Net load the GC-6612Pro tends to answer only one of several requests sent in quick succession.
 
 Each host becomes a device with these entities:
 
 | Entity | Description |
 | --- | --- |
-| `binary_sensor.<name>` | On when the host answers. Attributes: `ip_address`, `latency_ms`, `latency_min_ms`, `latency_max_ms`, `packet_loss`. |
+| `binary_sensor.<name>` | On when the host answers. Attributes: `ip_address`, `latency_ms`, `latency_min_ms`, `latency_max_ms`, `packet_loss`, `consecutive_failures`. |
 | `sensor.<name>_latency` | Average round-trip time in ms (long-term statistics). |
 | `sensor.<name>_packet_loss` | Packet loss in % (diagnostic). |
 

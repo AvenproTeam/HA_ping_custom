@@ -80,3 +80,40 @@ async def test_no_raw_socket_permission(
     config_entry.add_to_hass(hass)
     await hass.config_entries.async_setup(config_entry.entry_id)
     assert config_entry.state is ConfigEntryState.SETUP_RETRY
+
+
+async def test_offline_only_after_consecutive_failures(
+    hass: HomeAssistant, config_entry: MockConfigEntry, mock_ping: MagicMock
+) -> None:
+    """Isolated failed rounds keep the sensor on; 3 in a row turn it off."""
+    await _setup(hass, config_entry)
+    coordinator = config_entry.runtime_data
+    ok = mock_ping.return_value
+    lost = PingStats("192.168.1.10", 3, [])
+
+    async def round_with(stats: PingStats) -> None:
+        mock_ping.return_value = stats
+        await coordinator.async_refresh()
+        await hass.async_block_till_done()
+
+    for expected_failures in (1, 2):
+        await round_with(lost)
+        state = hass.states.get("binary_sensor.router")
+        assert state.state == STATE_ON
+        assert state.attributes["consecutive_failures"] == expected_failures
+        assert state.attributes["packet_loss"] == 100.0
+        assert hass.states.get("sensor.router_latency").state == "unknown"
+
+    await round_with(ok)
+    state = hass.states.get("binary_sensor.router")
+    assert state.state == STATE_ON
+    assert state.attributes["consecutive_failures"] == 0
+
+    for _ in range(3):
+        await round_with(lost)
+    state = hass.states.get("binary_sensor.router")
+    assert state.state == STATE_OFF
+    assert state.attributes["consecutive_failures"] == 3
+
+    await round_with(ok)
+    assert hass.states.get("binary_sensor.router").state == STATE_ON

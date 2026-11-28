@@ -16,12 +16,16 @@ from homeassistant.core import callback
 from homeassistant.helpers import selector
 
 from .const import (
+    CONF_FAILURES_BEFORE_OFFLINE,
     CONF_PING_COUNT,
+    DEFAULT_FAILURES_BEFORE_OFFLINE,
     DEFAULT_PING_COUNT,
     DEFAULT_SCAN_INTERVAL,
     DOMAIN,
+    MAX_FAILURES_BEFORE_OFFLINE,
     MAX_PING_COUNT,
     MAX_SCAN_INTERVAL,
+    MIN_FAILURES_BEFORE_OFFLINE,
     MIN_PING_COUNT,
     MIN_SCAN_INTERVAL,
 )
@@ -53,11 +57,22 @@ OPTIONS_SCHEMA = vol.Schema(
             ),
             vol.Coerce(int),
         ),
+        vol.Required(CONF_FAILURES_BEFORE_OFFLINE): vol.All(
+            selector.NumberSelector(
+                selector.NumberSelectorConfig(
+                    min=MIN_FAILURES_BEFORE_OFFLINE,
+                    max=MAX_FAILURES_BEFORE_OFFLINE,
+                    mode=selector.NumberSelectorMode.BOX,
+                )
+            ),
+            vol.Coerce(int),
+        ),
     }
 )
 
 DEFAULT_OPTIONS = {
     CONF_PING_COUNT: DEFAULT_PING_COUNT,
+    CONF_FAILURES_BEFORE_OFFLINE: DEFAULT_FAILURES_BEFORE_OFFLINE,
     CONF_SCAN_INTERVAL: DEFAULT_SCAN_INTERVAL,
 }
 

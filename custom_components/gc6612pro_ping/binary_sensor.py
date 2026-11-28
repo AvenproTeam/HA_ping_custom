@@ -12,6 +12,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .const import (
+    ATTR_CONSECUTIVE_FAILURES,
     ATTR_IP_ADDRESS,
     ATTR_LATENCY_MAX_MS,
     ATTR_LATENCY_MIN_MS,
@@ -58,4 +59,5 @@ class PingBinarySensor(PingEntity, BinarySensorEntity):
             ATTR_LATENCY_MIN_MS: data.latency_min_ms,
             ATTR_LATENCY_MAX_MS: data.latency_max_ms,
             ATTR_PACKET_LOSS: data.packet_loss,
+            ATTR_CONSECUTIVE_FAILURES: data.consecutive_failures,
         }
